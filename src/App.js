@@ -386,11 +386,11 @@ const Portfolio = () => {
                   <Mail className="w-5 h-5" />
                   <span>Send Email</span>
                 </a>
-                <a href="https://www.linkedin.com/in/rsmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-purple-400 rounded-full text-purple-400 font-semibold hover:bg-purple-400 hover:text-white transition-all duration-300 transform hover:scale-105">
+                <a href="https://www.linkedin.com/in/sfmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-purple-400 rounded-full text-purple-400 font-semibold hover:bg-purple-400 hover:text-white transition-all duration-300 transform hover:scale-105">
                   <Linkedin className="w-5 h-5" />
                   <span>LinkedIn</span>
                 </a>
-                <a href="https://github.com/rsmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-pink-400 rounded-full text-pink-400 font-semibold hover:bg-pink-400 hover:text-white transition-all duration-300 transform hover:scale-105">
+                <a href="https://github.com/sfmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-pink-400 rounded-full text-pink-400 font-semibold hover:bg-pink-400 hover:text-white transition-all duration-300 transform hover:scale-105">
                   <Github className="w-5 h-5" />
                   <span>GitHub</span>
                 </a>
