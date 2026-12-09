@@ -184,7 +184,7 @@ const Portfolio = () => {
               B2B Commerce & CPQ Specialist | Salesforce Developer
             </p>
             <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-12">
-              Software Developer with 3+ years of experience, specializing in B2B Commerce and Revenue Cloud (CPQ & Billing).
+              Software Developer with 4+ years of experience, specializing in B2B Commerce and Revenue Cloud (CPQ & Billing).
               Expertise in designing scalable commerce solutions and streamlining order management workflows.
             </p>
           </div>
