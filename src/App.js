@@ -193,11 +193,11 @@ const Portfolio = () => {
 
   const copyEmail = async () => {
     try {
-      await navigator.clipboard.writeText('rsmayank@outlook.com');
+      await navigator.clipboard.writeText('rsmayank25@outlook.com');
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.location.href = 'mailto:rsmayank@outlook.com';
+      window.location.href = 'mailto:rsmayank25@outlook.com';
     }
   };
 
@@ -364,7 +364,7 @@ const Portfolio = () => {
               Working on a B2B Commerce or CPQ project? Send me a message and I'll reply with how I can help.
             </p>
             <div className="flex flex-col sm:flex-row flex-wrap gap-4 mb-10">
-              <a href="mailto:rsmayank@outlook.com" className="btn btn-primary">
+              <a href="mailto:rsmayank25@outlook.com" className="btn btn-primary">
                 <Mail className="w-5 h-5" aria-hidden="true" /> Email me
               </a>
               <button onClick={copyEmail} className="btn btn-ghost" aria-live="polite">
