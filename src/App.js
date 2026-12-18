@@ -1,432 +1,404 @@
-import React, { useState, useEffect } from 'react';
-import { ChevronDown, Code, Database, Cloud, Mail, Phone, MapPin, Github, Linkedin, ExternalLink, Award, Users, Zap, CheckCircle } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Mail, MapPin, Github, Linkedin, Phone, Award, Menu, X, Copy, Check } from 'lucide-react';
 
-const Portfolio = () => {
-  const [activeSection, setActiveSection] = useState('hero');
-  const [isVisible, setIsVisible] = useState({});
+/* ---------- Content ---------- */
 
+const NAV = [
+  { id: 'about', label: 'About' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'projects', label: 'Projects' },
+  { id: 'contact', label: 'Contact' },
+];
+
+const skillGroups = [
+  { group: 'Commerce', items: ['Salesforce B2B Commerce', 'Headless Commerce & API Architecture', 'Order Management (OMS)', 'Checkout, pricing & buyer groups'] },
+  { group: 'Platform', items: ['Apex', 'Lightning Web Components (LWC)', 'Lightning Web Runtime (LWR)', 'SOQL', 'Salesforce Flows'] },
+  { group: 'Revenue & integration', items: ['Salesforce CPQ & Revenue Cloud', 'REST APIs & system integrations', 'Backend-for-frontend (BFF) layers', 'Payment integrations', 'Loyalty Management'] },
+  { group: 'Design', items: ['Solution architecture', 'System design', 'Root-cause analysis'] },
+];
+
+const projects = [
+  {
+    title: 'Headless B2B Commerce & API Integration',
+    description: 'Connects Salesforce commerce capabilities to frontend applications through APIs and backend-for-frontend (BFF) layers for an enterprise headless commerce solution.',
+    tech: ['Salesforce B2B Commerce', 'Headless Commerce', 'REST APIs', 'Apex', 'BFF Architecture', 'Azure'],
+    highlights: ['Salesforce backend integration with frontend applications', 'Commerce API and business-logic enhancements', 'Checkout and order-processing capabilities'],
+  },
+  {
+    title: 'B2B Commerce Storefront Development',
+    description: 'Developed and customized Salesforce B2B Commerce experiences, including storefront functionality, product discovery, and commerce business processes.',
+    tech: ['Salesforce B2B Commerce', 'LWR', 'LWC', 'Apex', 'Salesforce Flows'],
+    highlights: ['Custom storefront experiences', 'Reusable Lightning Web Components', 'Commerce process enhancements'],
+  },
+  {
+    title: 'Salesforce CPQ & Quote-to-Cash',
+    description: 'Worked on CPQ implementations and enhancements, including product configuration, pricing logic, and quote lifecycle automation.',
+    tech: ['Salesforce CPQ', 'Product Rules', 'Price Rules', 'Apex', 'Salesforce Flows'],
+    highlights: ['Configured product and pricing rules', 'Enhanced quote and approval processes', 'Supported Quote-to-Cash business workflows'],
+  },
+  {
+    title: 'Order Management & Commerce Operations',
+    description: 'Improved order processing and the flow of information between Salesforce components and integrated systems.',
+    tech: ['Salesforce OMS', 'B2B Commerce', 'Apex', 'REST APIs', 'Salesforce Flows'],
+    highlights: ['Commerce and order-management enhancements', 'Order-process automation', 'Integration and issue troubleshooting'],
+  },
+];
+
+const certifications = [
+  'Salesforce Certified Administrator',
+  'Salesforce Certified Platform Developer I',
+  'Introduction to Model Context Protocol',
+  'Certificate Masterclass in Machine Learning and Deep Learning',
+  'Data Structures and Algorithms',
+  'Building Web Applications in PHP',
+];
+
+const experience = [
+  {
+    title: 'Senior Software Engineer',
+    company: 'GSPANN Technologies, Inc.',
+    period: 'May 2026 – Present',
+    location: 'Gurugram, Haryana, India',
+    highlights: [
+      'Design, develop, and enhance enterprise commerce solutions using Salesforce technologies.',
+      'Build custom business logic and platform functionality using Apex, Lightning Web Components (LWC), and Lightning Web Runtime (LWR).',
+      'Contribute to headless commerce architectures, integrating Salesforce backend services with frontend applications through APIs and backend-for-frontend (BFF) layers.',
+      'Develop and enhance commerce capabilities, including checkout flows, pricing, promotions, buyer groups, and order processing.',
+      'Support production systems through troubleshooting, root-cause analysis, bug fixes, and application enhancements.',
+      'Collaborate with cross-functional teams to deliver maintainable, scalable, and reliable commerce solutions.',
+    ],
+  },
+  {
+    title: 'Software Engineer',
+    company: 'RafterOne | An IPG Company',
+    period: 'May 2022 – April 2026',
+    location: 'Chandigarh, India',
+    highlights: [
+      'Developed and implemented Salesforce B2B Commerce and Sales Cloud solutions, including CPQ and Revenue Cloud engagements.',
+      'Built and customized commerce functionality using Salesforce platform capabilities and supported end-to-end business flows.',
+      'Worked on CPQ configurations, quote processes, and automation to support business requirements.',
+      'Conducted project walkthroughs and collaborated with cross-functional teams to improve solution functionality, performance, and user experience.',
+    ],
+  },
+  {
+    title: 'Salesforce Developer',
+    company: 'Docmation',
+    period: 'October 2021 – April 2022',
+    location: 'Chandigarh, India',
+    highlights: [
+      'Worked on internal Salesforce projects and development assignments during the training period.',
+      'Built foundational knowledge of Salesforce administration and platform development.',
+    ],
+  },
+];
+
+/* ---------- Styles ---------- */
+
+const css = `
+@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap');
+.pf { --ink:#0B1220; --panel:#111A2C; --line:#24324D; --text:#E7ECF5; --muted:#9BA9C2; --accent:#5CC8FF; --warm:#FFB547;
+  background:var(--ink); color:var(--text); font-family:'IBM Plex Sans',system-ui,sans-serif; line-height:1.65; min-height:100vh; }
+.pf h1,.pf h2,.pf h3,.pf .display { font-family:'Bricolage Grotesque','IBM Plex Sans',system-ui,sans-serif; letter-spacing:-0.02em; }
+.pf a, .pf button { cursor:pointer; }
+.pf :focus-visible { outline:2px solid var(--accent); outline-offset:3px; border-radius:4px; }
+.pf .muted { color:var(--muted); }
+.pf .accent { color:var(--accent); }
+.pf .rule { border-top:1px solid var(--line); }
+.pf .nav { background:rgba(11,18,32,.85); backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.pf .nav-link { color:var(--muted); padding:.25rem 0; border-bottom:2px solid transparent; transition:color .2s,border-color .2s; }
+.pf .nav-link:hover { color:var(--text); }
+.pf .nav-link[aria-current="true"] { color:var(--text); border-color:var(--accent); }
+.pf .btn { display:inline-flex; align-items:center; gap:.6rem; padding:.8rem 1.4rem; border-radius:6px; font-weight:600; transition:background .2s,color .2s,border-color .2s; }
+.pf .btn-primary { background:var(--accent); color:#06121F; }
+.pf .btn-primary:hover { background:#8ADBFF; }
+.pf .btn-ghost { border:1px solid var(--line); color:var(--text); }
+.pf .btn-ghost:hover { border-color:var(--accent); color:var(--accent); }
+.pf .chip { font-size:.82rem; padding:.2rem .65rem; border:1px solid var(--line); border-radius:999px; color:var(--muted); }
+.pf .progress { position:fixed; top:0; left:0; height:3px; background:var(--accent); z-index:60; transform-origin:left; }
+.pf .rail { position:relative; padding-left:2rem; border-left:1px solid var(--line); }
+.pf .rail::before { content:''; position:absolute; left:-6px; top:.55rem; width:11px; height:11px; border-radius:50%; background:var(--ink); border:2px solid var(--muted); }
+.pf .rail.current::before { background:var(--accent); border-color:var(--accent); }
+.pf .reveal { opacity:0; transform:translateY(12px); transition:opacity .6s ease, transform .6s ease; }
+.pf .reveal.in { opacity:1; transform:none; }
+.pf .proj { border-top:1px solid var(--line); padding:2rem 0; }
+.pf .proj:hover h3 { color:var(--accent); }
+.pf h3 { transition:color .2s; }
+@media (prefers-reduced-motion: reduce) {
+  .pf .reveal { opacity:1; transform:none; transition:none; }
+  .pf * { scroll-behavior:auto !important; }
+}
+`;
+
+/* ---------- Hooks & helpers ---------- */
+
+function useSectionObserver(ids) {
+  const [seen, setSeen] = useState({});
+  const [active, setActive] = useState('');
   useEffect(() => {
-    const observer = new IntersectionObserver(
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
       (entries) => {
-        entries.forEach((entry) => {
-          setIsVisible(prev => ({
-            ...prev,
-            [entry.target.id]: entry.isIntersecting
-          }));
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            setSeen((p) => (p[e.target.id] ? p : { ...p, [e.target.id]: true }));
+            setActive(e.target.id);
+          }
         });
       },
-      { threshold: 0.1 }
+      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
     );
+    els.forEach((el) => io.observe(el));
+    // reveal anything already in view on first paint
+    const io2 = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setSeen((p) => ({ ...p, [e.target.id]: true }))),
+      { threshold: 0.08 }
+    );
+    els.forEach((el) => io2.observe(el));
+    return () => { io.disconnect(); io2.disconnect(); };
+  }, [ids]);
+  return { seen, active };
+}
 
-    const sections = document.querySelectorAll('section[id]');
-    sections.forEach((section) => observer.observe(section));
+const SectionTitle = ({ children }) => (
+  <h2 className="text-3xl md:text-5xl font-extrabold mb-12">{children}</h2>
+);
 
-    return () => observer.disconnect();
+/* ---------- Component ---------- */
+
+const Portfolio = () => {
+  const ids = useRef(NAV.map((n) => n.id)).current;
+  const { seen, active } = useSectionObserver(ids);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [showPhone, setShowPhone] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(h > 0 ? Math.min(window.scrollY / h, 1) : 0);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const scrollToSection = (sectionId) => {
-    document.getElementById(sectionId).scrollIntoView({ behavior: 'smooth' });
+  const go = (id) => {
+    setMenuOpen(false);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const skills = [
-    { name: 'Salesforce B2B Commerce', level: 95, icon: <Cloud className="w-6 h-6" /> },
-    { name: 'Salesforce CPQ', level: 92, icon: <Database className="w-6 h-6" /> },
-    { name: 'Apex Development', level: 90, icon: <Code className="w-6 h-6" /> },
-    { name: 'Lightning Web Components', level: 88, icon: <Zap className="w-6 h-6" /> },
-    { name: 'Salesforce Flows', level: 85, icon: <CheckCircle className="w-6 h-6" /> },
-    { name: 'REST APIs & Integration', level: 87, icon: <Database className="w-6 h-6" /> }
-  ];
-  // phone
-  const [showPhone, setShowPhone] = useState(false);
-  useEffect(() => {
-    const handleScroll = () => {
-      if (showPhone) {
-        setShowPhone(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, [showPhone]);
-  // @mayank 11 July 2025
-
-  const projects = [
-    {
-      title: 'B2B Commerce Store with CPQ Integration',
-      description: 'Built a comprehensive B2B Commerce platform with dynamic product catalog, advanced configurations, and seamless CPQ integration for automated pricing and approvals.',
-      tech: ['Salesforce CPQ', 'B2B Commerce (LWR)', 'Apex', 'Lightning Web Components', 'REST APIs'],
-      highlights: ['Dynamic product catalog', 'Advanced pricing configurations', 'Responsive UI design']
-    },
-    {
-      title: 'Payment Integration with Commerce',
-      description: 'Integrated multiple payment solutions including Stripe API and native Salesforce payment systems into the checkout process for seamless transaction handling.',
-      tech: ['Stripe API', 'Salesforce Native Payments', 'Apex', 'JavaScript', 'REST APIs'],
-      highlights: ['Multi-payment gateway support', 'Secure transaction handling', 'Seamless checkout flow']
-    },
-    {
-      title: 'Advanced Flow & Trigger Automation',
-      description: 'Automated comprehensive lead-to-order processes using Salesforce Flows and Apex Triggers, ensuring data consistency and streamlined business operations.',
-      tech: ['Salesforce Flows', 'Apex Triggers', 'Process Builder', 'Custom Objects', 'SOQL'],
-      highlights: ['Automated lead-to-order process', 'Data consistency', 'Business logic automation']
-    },
-    {
-      title: 'Loyalty Management System',
-      description: 'Implemented comprehensive loyalty programs using Salesforce Loyalty Management, integrating with commerce platforms for enhanced customer engagement.',
-      tech: ['Salesforce Loyalty Management', 'OMS', 'Integration APIs', 'Custom Components'],
-      highlights: ['Customer engagement boost', 'Integrated loyalty programs', 'Order lifecycle management']
-    },
-    {
-      title: 'Advanced Order Lifecycle Management using Salesforce OMS',
-      description: 'Designed and implemented an end-to-end order lifecycle solution using Salesforce OMS, from order capture through fulfillment to return and refund, enhancing visibility and operational efficiency for B2B clients.',
-      tech: ['Salesforce OMS', 'Apex', 'Salesforce Flows', 'LWC', 'REST APIs', 'External WMS Integration'],
-      highlights: [
-        'Automated order capture, fulfillment, and return handling',
-        'Integrated OMS with B2B Commerce for seamless order sync',
-        'Built custom order tracking UI using LWC',
-        'Enabled inventory-aware order splitting based on warehouse location'
-      ]
-    },
-    {
-      title: 'End-to-End Quote-to-Cash Automation with Revenue Cloud',
-      description: 'Developed a seamless Quote-to-Cash pipeline leveraging Salesforce Revenue Cloud with CPQ, Billing, and automation. Streamlined pricing, approvals, invoicing, and revenue recognition for subscription-based services.',
-      tech: ['Salesforce CPQ', 'Salesforce Billing', 'Apex', 'Flows', 'Revenue Cloud', 'REST APIs'],
-      highlights: [
-        'Automated complex quote approvals and discounting workflows',
-        'Integrated Salesforce Billing for automated invoice generation and tax handling',
-        'Streamlined revenue recognition for recurring/subscription billing',
-        'Enabled PDF quote/doc generation and email delivery using Flows'
-      ]
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText('rsmayank@outlook.com');
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      window.location.href = 'mailto:rsmayank@outlook.com';
     }
+  };
 
-
-  ];
-
-  const certifications = [
-    'Salesforce Certified Platform Developer I',
-    'Salesforce Certified Administrator',
-    'Salesforce Certified Associate',
-    'Data Structure and Algorithms',
-    'Database and PHP - Coursera'
-  ];
-
-  const experience = [
-    {
-      title: 'Software Engineer - Salesforce Developer',
-      company: 'RafterOne',
-      period: '08/2024 - Present',
-      location: 'Remote',
-      highlights: [
-        'Developed and customized B2B Commerce and CPQ solutions for diverse clients',
-        'Integrated 3rd party systems with Salesforce to extend commerce functionality',
-        'Optimized QCP logic and complex flows to enhance sales processes',
-        'Built custom B2B Commerce experiences using LWC, Apex, and APIs'
-      ]
-    },
-    {
-      title: 'Associate Software Engineer - Salesforce',
-      company: 'RafterOne',
-      period: '05/2022 - 08/2024',
-      location: 'Mohali',
-      highlights: [
-        'Led development of B2B Commerce Store with dynamic product catalog and CPQ integration',
-        'Implemented Loyalty Programs using Salesforce Loyalty Management',
-        'Developed custom CPQ configurations and automated pricing/approval flows',
-        'Enhanced order management using Salesforce OMS'
-      ]
-    },
-    {
-      title: 'Developer',
-      company: 'Docmation LLC',
-      period: '10/2021 - 05/2022',
-      location: 'Mohali',
-      highlights: [
-        'Developed Salesforce solutions for B2B Commerce implementations',
-        'Automated processes using Flows, Apex Triggers, and business logic automation',
-        'Customized reports and dashboards for business insights',
-        'Participated in release management using Copado and Git'
-      ]
-    }
-  ];
+  const rv = (id) => `reveal ${seen[id] ? 'in' : ''}`;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 text-white">
+    <div className="pf">
+      <style>{css}</style>
+      <div className="progress" style={{ transform: `scaleX(${progress})`, width: '100%' }} aria-hidden="true" />
+
       {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/20 backdrop-blur-lg border-b border-purple-500/20">
-        <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex justify-between items-center">
-            <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Mayank Srivastava
-            </div>
-            <div className="hidden md:flex space-x-8">
-              {['About', 'Skills', 'Experience', 'Projects', 'Contact'].map((item) => (
-                <button
-                  key={item}
-                  onClick={() => scrollToSection(item.toLowerCase())}
-                  className="hover:text-purple-400 transition-colors duration-300"
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
+      <header className="nav fixed top-0 left-0 right-0 z-50">
+        <nav className="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center" aria-label="Primary">
+          <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="display text-xl font-extrabold">
+            Mayank Srivastava
+          </button>
+          <div className="hidden md:flex gap-8">
+            {NAV.map((n) => (
+              <button key={n.id} onClick={() => go(n.id)} className="nav-link" aria-current={active === n.id}>
+                {n.label}
+              </button>
+            ))}
           </div>
-        </div>
-      </nav>
+          <button
+            className="md:hidden p-2"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
+          >
+            {menuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+          </button>
+        </nav>
+        {menuOpen && (
+          <div className="md:hidden rule px-6 py-4 flex flex-col gap-4">
+            {NAV.map((n) => (
+              <button key={n.id} onClick={() => go(n.id)} className="text-left nav-link" aria-current={active === n.id}>
+                {n.label}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
 
-      {/* Hero Section */}
-      <section id="hero" className="min-h-screen flex items-center justify-center relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-r from-purple-600/20 to-pink-600/20 animate-pulse"></div>
-        <div className="relative z-10 text-center px-6">
-          <div className="mb-8">
-            <h1 className="text-6xl md:text-8xl font-bold mb-6 bg-gradient-to-r from-purple-400 via-pink-400 to-purple-400 bg-clip-text text-transparent animate-pulse">
-              Mayank Srivastava
+      <main>
+        {/* Hero */}
+        <section id="hero" className="min-h-screen flex items-center px-6 pt-24 pb-16">
+          <div className="max-w-6xl mx-auto w-full">
+            <p className="muted mb-6 text-lg">Senior Software Engineer at GSPANN · Gurugram, India</p>
+            <h1 className="text-5xl md:text-8xl font-extrabold mb-8" style={{ lineHeight: 1.02, maxWidth: '14ch' }}>
+              I build Salesforce commerce that scales.
             </h1>
-            <p className="text-xl md:text-2xl text-gray-300 mb-8 max-w-3xl mx-auto">
-              B2B Commerce & CPQ Specialist | Salesforce Developer
+            <p className="text-xl muted mb-4" style={{ maxWidth: '60ch' }}>
+              Mayank Srivastava. 4+ years building B2B Commerce, headless storefronts, and Revenue Cloud (CPQ &amp; Billing) solutions for global clients.
             </p>
-            <p className="text-lg text-gray-400 max-w-2xl mx-auto mb-12">
-              Software Developer with 4+ years of experience, specializing in B2B Commerce and Revenue Cloud (CPQ & Billing).
-              Expertise in designing scalable commerce solutions and streamlining order management workflows.
+            <p className="muted mb-10" style={{ maxWidth: '60ch' }}>
+              From pricing configuration to checkout and order management, I design the APIs and workflows that keep complex orders moving.
             </p>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button onClick={() => go('projects')} className="btn btn-primary">See my projects</button>
+              <button onClick={() => go('contact')} className="btn btn-ghost">Contact me</button>
+            </div>
           </div>
+        </section>
 
-          <div className="flex flex-col sm:flex-row gap-6 justify-center mb-12">
-            <button
-              onClick={() => scrollToSection('projects')}
-              className="px-8 py-4 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105 shadow-lg hover:shadow-purple-500/25"
-            >
-              View My Work
-            </button>
-            <button
-              onClick={() => scrollToSection('contact')}
-              className="px-8 py-4 border-2 border-purple-400 rounded-full text-purple-400 font-semibold hover:bg-purple-400 hover:text-white transition-all duration-300 transform hover:scale-105"
-            >
-              Get In Touch
-            </button>
-          </div>
-
-          <div className="animate-bounce">
-            <ChevronDown className="w-8 h-8 mx-auto text-purple-400" />
-          </div>
-        </div>
-      </section>
-
-      {/* About Section */}
-      <section id="about" className="py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className={`transition-all duration-1000 ${isVisible.about ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              About Me
-            </h2>
-
-            <div className="grid md:grid-cols-2 gap-12 items-center">
-              <div>
-                <div className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-2xl p-8 backdrop-blur-sm border border-purple-500/20">
-                  <h3 className="text-2xl font-bold mb-6 text-purple-300">Professional Summary</h3>
-                  <p className="text-gray-300 mb-6 leading-relaxed">
-                    Software Developer with 3+ years of experience, specializing in B2B Commerce and Revenue Cloud (CPQ & Billing).
-                    Expertise in designing scalable commerce solutions, integrating complex pricing configurations, and streamlining order management workflows.
-                  </p>
-                  <p className="text-gray-300 leading-relaxed">
-                    Skilled in Apex, LWC, SOQL, Salesforce Flows, and CPQ customization, with hands-on experience in
-                    Loyalty Management, OMS and Payment Integrations. Based in Mohali, Punjab, working remotely with global clients.
-                  </p>
-                </div>
+        {/* About */}
+        <section id="about" className="px-6 py-24 rule">
+          <div className={`max-w-6xl mx-auto ${rv('about')}`}>
+            <SectionTitle>About</SectionTitle>
+            <div className="grid md:grid-cols-2 gap-16">
+              <div className="space-y-5 muted" style={{ maxWidth: '60ch' }}>
+                <p>
+                  I'm a software developer with 4+ years of experience, specializing in B2B Commerce and Revenue Cloud (CPQ &amp; Billing). I design scalable commerce solutions, integrate complex pricing configurations, and streamline order management workflows.
+                </p>
+                <p>
+                  I work in Apex, LWC, SOQL, Salesforce Flows, and CPQ customization, with hands-on experience in Loyalty Management, OMS, and payment integrations. I'm based in Gurugram, Haryana, and work with global clients.
+                </p>
               </div>
-
               <div>
-                <div className="bg-gradient-to-r from-pink-600/20 to-purple-600/20 rounded-2xl p-8 backdrop-blur-sm border border-pink-500/20">
-                  <h3 className="text-2xl font-bold mb-6 text-pink-300">Certifications</h3>
-                  <div className="space-y-4">
-                    {certifications.map((cert, index) => (
-                      <div key={index} className="flex items-center space-x-3">
-                        <Award className="w-5 h-5 text-yellow-400" />
-                        <span className="text-gray-300">{cert}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <h3 className="text-2xl font-bold mb-6">Certifications &amp; learning</h3>
+                <ul className="space-y-3">
+                  {certifications.map((c) => (
+                    <li key={c} className="flex items-start gap-3">
+                      <Award className="w-5 h-5 mt-1 shrink-0" style={{ color: 'var(--warm)' }} aria-hidden="true" />
+                      <span>{c}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Skills Section */}
-      <section id="skills" className="py-20 px-6 bg-black/20">
-        <div className="max-w-6xl mx-auto">
-          <div className={`transition-all duration-1000 ${isVisible.skills ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Technical Skills
-            </h2>
-
-            <div className="grid md:grid-cols-2 gap-8">
-              {skills.map((skill, index) => (
-                <div key={index} className="bg-gradient-to-r from-purple-600/10 to-pink-600/10 rounded-xl p-6 backdrop-blur-sm border border-purple-500/20 hover:border-purple-400/40 transition-all duration-300">
-                  <div className="flex items-center mb-4">
-                    <div className="text-purple-400 mr-4">
-                      {skill.icon}
-                    </div>
-                    <h3 className="text-xl font-semibold text-white">{skill.name}</h3>
-                  </div>
-                  <div className="w-full bg-gray-700 rounded-full h-3">
-                    <div
-                      className="bg-gradient-to-r from-purple-500 to-pink-500 h-3 rounded-full transition-all duration-1000 ease-out"
-                      style={{ width: isVisible.skills ? `${skill.level}%` : '0%' }}
-                    ></div>
-                  </div>
-                  <div className="text-right text-purple-300 mt-2 font-semibold">
-                    {skill.level}%
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Experience Section */}
-      <section id="experience" className="py-20 px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className={`transition-all duration-1000 ${isVisible.experience ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Professional Experience
-            </h2>
-
-            <div className="space-y-8">
-              {experience.map((job, index) => (
-                <div key={index} className="bg-gradient-to-r from-purple-600/10 to-pink-600/10 rounded-2xl p-8 backdrop-blur-sm border border-purple-500/20 hover:border-purple-400/40 transition-all duration-300">
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-6">
+        {/* Experience */}
+        <section id="experience" className="px-6 py-24 rule">
+          <div className={`max-w-6xl mx-auto ${rv('experience')}`}>
+            <SectionTitle>Experience</SectionTitle>
+            <div className="space-y-14 ml-1.5">
+              {experience.map((job, i) => (
+                <article key={job.company} className={`rail ${i === 0 ? 'current' : ''}`}>
+                  <div className="flex flex-col md:flex-row md:justify-between md:items-baseline gap-1 mb-5">
                     <div>
-                      <h3 className="text-2xl font-bold text-purple-300 mb-2">{job.title}</h3>
-                      <p className="text-xl text-pink-300">{job.company}</p>
+                      <h3 className="text-2xl font-bold">{job.title}</h3>
+                      <p className="accent text-lg">{job.company}</p>
                     </div>
-                    <div className="text-right text-gray-400">
-                      <p className="text-lg">{job.period}</p>
+                    <div className="muted md:text-right">
+                      <p>{job.period}</p>
                       <p className="text-sm">{job.location}</p>
                     </div>
                   </div>
-                  <div className="space-y-3">
-                    {job.highlights.map((highlight, highlightIndex) => (
-                      <div key={highlightIndex} className="flex items-start space-x-3">
-                        <CheckCircle className="w-5 h-5 text-green-400 mt-1 flex-shrink-0" />
-                        <span className="text-gray-300">{highlight}</span>
-                      </div>
-                    ))}
+                  <ul className="space-y-2 muted list-disc pl-5" style={{ maxWidth: '75ch' }}>
+                    {job.highlights.map((h) => <li key={h}>{h}</li>)}
+                  </ul>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Skills */}
+        <section id="skills" className="px-6 py-24 rule">
+          <div className={`max-w-6xl mx-auto ${rv('skills')}`}>
+            <SectionTitle>Skills</SectionTitle>
+            <div className="grid md:grid-cols-2 gap-x-16 gap-y-12">
+              {skillGroups.map((g) => (
+                <div key={g.group}>
+                  <h3 className="text-xl font-bold mb-4">{g.group}</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {g.items.map((s) => <span key={s} className="chip">{s}</span>)}
                   </div>
                 </div>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Projects Section */}
-      <section id="projects" className="py-20 px-6 bg-black/20">
-        <div className="max-w-6xl mx-auto">
-          <div className={`transition-all duration-1000 ${isVisible.projects ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Key Projects
-            </h2>
-
-            <div className="grid gap-8">
-              {projects.map((project, index) => (
-                <div key={index} className="bg-gradient-to-r from-purple-600/10 to-pink-600/10 rounded-2xl p-8 backdrop-blur-sm border border-purple-500/20 hover:border-purple-400/40 transition-all duration-300 transform hover:scale-105">
-                  <div className="flex flex-col lg:flex-row gap-8">
-                    <div className="flex-1">
-                      <h3 className="text-2xl font-bold mb-4 text-purple-300">{project.title}</h3>
-                      <p className="text-gray-300 mb-6 leading-relaxed">{project.description}</p>
-
-                      <div className="mb-6">
-                        <h4 className="text-lg font-semibold mb-3 text-pink-300">Technologies Used:</h4>
-                        <div className="flex flex-wrap gap-2">
-                          {project.tech.map((tech, techIndex) => (
-                            <span key={techIndex} className="px-3 py-1 bg-purple-600/30 rounded-full text-sm text-purple-200 border border-purple-400/30">
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="lg:w-1/3">
-                      <h4 className="text-lg font-semibold mb-3 text-yellow-300">Key Highlights:</h4>
-                      <div className="space-y-2">
-                        {project.highlights.map((highlight, highlightIndex) => (
-                          <div key={highlightIndex} className="flex items-center space-x-2">
-                            <CheckCircle className="w-4 h-4 text-green-400" />
-                            <span className="text-gray-300 text-sm">{highlight}</span>
-                          </div>
-                        ))}
-                      </div>
+        {/* Projects */}
+        <section id="projects" className="px-6 py-24 rule">
+          <div className={`max-w-6xl mx-auto ${rv('projects')}`}>
+            <SectionTitle>Projects</SectionTitle>
+            <div>
+              {projects.map((p) => (
+                <article key={p.title} className="proj grid lg:grid-cols-5 gap-8">
+                  <div className="lg:col-span-3">
+                    <h3 className="text-2xl font-bold mb-3">{p.title}</h3>
+                    <p className="muted mb-5" style={{ maxWidth: '60ch' }}>{p.description}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {p.tech.map((t) => <span key={t} className="chip">{t}</span>)}
                     </div>
                   </div>
-                </div>
+                  <ul className="lg:col-span-2 space-y-2 list-disc pl-5 muted">
+                    {p.highlights.map((h) => <li key={h}>{h}</li>)}
+                  </ul>
+                </article>
               ))}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Contact Section */}
-      <section id="contact" className="py-20 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className={`transition-all duration-1000 ${isVisible.contact ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            <h2 className="text-4xl md:text-5xl font-bold text-center mb-16 bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
-              Let's Connect
-            </h2>
-
-            <div className="bg-gradient-to-r from-purple-600/20 to-pink-600/20 rounded-2xl p-8 backdrop-blur-sm border border-purple-500/20 text-center">
-              <p className="text-xl text-gray-300 mb-8">
-                Ready to transform your Salesforce environment with B2B Commerce and CPQ solutions?
-                Let's discuss how I can help optimize your business processes and drive growth.
-              </p>
-
-              <div className="flex flex-col sm:flex-row gap-6 justify-center mb-8">
-                <a href="mailto:rsmayank25@outlook.com" className="flex items-center justify-center space-x-3 px-6 py-3 bg-gradient-to-r from-purple-600 to-pink-600 rounded-full text-white font-semibold hover:from-purple-700 hover:to-pink-700 transition-all duration-300 transform hover:scale-105">
-                  <Mail className="w-5 h-5" />
-                  <span>Send Email</span>
-                </a>
-                <a href="https://www.linkedin.com/in/sfmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-purple-400 rounded-full text-purple-400 font-semibold hover:bg-purple-400 hover:text-white transition-all duration-300 transform hover:scale-105">
-                  <Linkedin className="w-5 h-5" />
-                  <span>LinkedIn</span>
-                </a>
-                <a href="https://github.com/sfmayank" target="_blank" rel="noopener noreferrer" className="flex items-center justify-center space-x-3 px-6 py-3 border-2 border-pink-400 rounded-full text-pink-400 font-semibold hover:bg-pink-400 hover:text-white transition-all duration-300 transform hover:scale-105">
-                  <Github className="w-5 h-5" />
-                  <span>GitHub</span>
-                </a>
+        {/* Contact */}
+        <section id="contact" className="px-6 py-24 rule">
+          <div className={`max-w-6xl mx-auto ${rv('contact')}`}>
+            <SectionTitle>Contact</SectionTitle>
+            <p className="text-xl muted mb-10" style={{ maxWidth: '55ch' }}>
+              Working on a B2B Commerce or CPQ project? Send me a message and I'll reply with how I can help.
+            </p>
+            <div className="flex flex-col sm:flex-row flex-wrap gap-4 mb-10">
+              <a href="mailto:rsmayank@outlook.com" className="btn btn-primary">
+                <Mail className="w-5 h-5" aria-hidden="true" /> Email me
+              </a>
+              <button onClick={copyEmail} className="btn btn-ghost" aria-live="polite">
+                {copied ? <Check className="w-5 h-5" aria-hidden="true" /> : <Copy className="w-5 h-5" aria-hidden="true" />}
+                {copied ? 'Email copied' : 'Copy email'}
+              </button>
+              <a href="https://www.linkedin.com/in/sfmayank" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                <Linkedin className="w-5 h-5" aria-hidden="true" /> LinkedIn
+              </a>
+              <a href="https://github.com/RsMayank" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+                <Github className="w-5 h-5" aria-hidden="true" /> GitHub
+              </a>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-4 sm:gap-10 muted">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" aria-hidden="true" />
+                <span>Gurugram, Haryana, India</span>
               </div>
-
-              <div className="flex flex-col sm:flex-row items-center justify-center space-y-4 sm:space-y-0 sm:space-x-8 text-gray-400">
-                <div className="flex items-center space-x-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>Mohali, Punjab, India</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Phone className="w-4 h-4" />
-                  {showPhone ? (
-                    <span>+91 78872 16127</span>
-                  ) : (
-                    <button
-                      onClick={() => setShowPhone(true)}
-                      className="text-purple-400 underline hover:text-purple-200 transition"
-                    >
-                      Show Phone
-                    </button>
-                  )}
-                </div>
-
-
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4" aria-hidden="true" />
+                {showPhone ? (
+                  <a href="tel:+917887216127" className="accent">+91 78872 16127</a>
+                ) : (
+                  <button onClick={() => setShowPhone(true)} className="accent underline">Show phone number</button>
+                )}
               </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Footer */}
-      <footer className="py-8 px-6 border-t border-purple-500/20">
-        <div className="max-w-6xl mx-auto text-center text-gray-400">
-          <p>&copy; 2025 Mayank Srivastava. Salesforce Developer Portfolio. Built with React & Tailwind CSS.</p>
-        </div>
+      <footer className="rule px-6 py-8">
+        <p className="max-w-6xl mx-auto muted text-sm">
+          © {new Date().getFullYear()} Mayank Srivastava. Built with React and Tailwind CSS.
+        </p>
       </footer>
     </div>
   );
