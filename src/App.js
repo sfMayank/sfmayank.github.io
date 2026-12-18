@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Mail, MapPin, Github, Linkedin, Phone, Award, Menu, X, Copy, Check } from 'lucide-react';
 
 /* ---------- Content ---------- */
+// 18th Dec 2024: Updated the portfolio content to reflect current experience and projects.
 
 const NAV = [
   { id: 'about', label: 'About' },
