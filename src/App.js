@@ -374,7 +374,7 @@ const Portfolio = () => {
               <a href="https://www.linkedin.com/in/sfmayank" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 <Linkedin className="w-5 h-5" aria-hidden="true" /> LinkedIn
               </a>
-              <a href="https://github.com/RsMayank" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
+              <a href="https://github.com/SfMayank" target="_blank" rel="noopener noreferrer" className="btn btn-ghost">
                 <Github className="w-5 h-5" aria-hidden="true" /> GitHub
               </a>
             </div>
