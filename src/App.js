@@ -250,7 +250,7 @@ const Portfolio = () => {
               I build Salesforce commerce that scales.
             </h1>
             <p className="text-xl muted mb-4" style={{ maxWidth: '60ch' }}>
-              Mayank Srivastava. 4+ years building B2B Commerce, headless storefronts, and Revenue Cloud (CPQ &amp; Billing) solutions for global clients.
+              4+ years building B2B Commerce, headless storefronts, and Revenue Cloud (CPQ &amp; Billing) solutions for global clients.
             </p>
             <p className="muted mb-10" style={{ maxWidth: '60ch' }}>
               From pricing configuration to checkout and order management, I design the APIs and workflows that keep complex orders moving.
